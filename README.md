@@ -138,6 +138,18 @@ Usage(page=Keyboard/Keypad, usage=Keyboard LeftShift) = 0
 Usage(page=Keyboard/Keypad, usage=Keyboard LeftControl) = 1
 ```
 
+#### Numbered reports
+
+Calling `get_input_report_size()` without an ID looks up an unnumbered report
+(`None`). If you get `KeyError: None`, check `input_report_ids`. Pass one of
+the listed IDs to `get_input_report_size()` and `get_input_items()`, even if
+there is only one. An empty list means the descriptor has no input reports.
+Output and feature reports have their own `output_report_ids` and
+`feature_report_ids`.
+
+The size excludes the ID byte. When parsing a numbered report, include the
+ID as the first byte, followed here by six bytes of data.
+
 ```python
 >>> import hid_parser
 >>> vendor_command_rdesc_raw = [
@@ -156,6 +168,8 @@ Usage(page=Keyboard/Keypad, usage=Keyboard LeftControl) = 1
 ...     0xc0,              # .End Collection                      26
 ... ]
 >>> rdesc = hid_parser.ReportDescriptor(vendor_command_rdesc_raw)
+>>> rdesc.input_report_ids
+[16]
 >>> rdesc.get_input_report_size(0x10)
 6bytes
 >>> for item in rdesc.get_input_items(0x10):
@@ -167,7 +181,8 @@ ArrayItem(
         Usage(page=Vendor Page, usage=0x0001),
     ],
 )
->>> for usage, value in rdesc.parse_input_report([0x10, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08]))
+>>> report = [0x10, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06]
+>>> for usage, value in rdesc.parse_input_report(report).items():
 ...     print(f'{usage} = {value}')
 ...
 Usage(page=Vendor Page, usage=0x0001) = 257
