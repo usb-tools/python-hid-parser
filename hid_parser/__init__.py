@@ -522,17 +522,25 @@ class ArrayItem(MainItem):
         self._usages = usages
         self._page = self._usages[0].page if usages else None
 
+        first_incompatible = None
+        incompatible_count = 0
         for usage in self._usages:
             if usage.page != self._page:
                 msg = f'Mismatching usage page in usage: {usage} (expecting {self._usages[0]})'
                 raise ValueError(msg)
             try:
                 if all(usage_type in self._INCOMPATIBLE_TYPES for usage_type in usage.usage_types):
-                    warnings.warn(
-                        HIDComplianceWarning(f'{usage} has no compatible usage types with an array item'), stacklevel=2
-                    )
+                    if first_incompatible is None:
+                        first_incompatible = usage
+                    incompatible_count += 1
             except (KeyError, ValueError):
                 pass
+
+        if first_incompatible is not None:
+            msg = f'{first_incompatible} has no compatible usage types with an array item'
+            if incompatible_count > 1:
+                msg += f' (and {incompatible_count - 1} more)'
+            warnings.warn(HIDComplianceWarning(msg), stacklevel=2)
 
         self._ignore_usages: list[Usage] = []
         for page, usage_id in self._IGNORE_USAGE_VALUES:
