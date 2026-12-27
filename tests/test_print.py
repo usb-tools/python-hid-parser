@@ -177,3 +177,16 @@ def test_print(rdesc_raw, file):
     hid_parser.ReportDescriptor(rdesc_raw).print(file=capture)
 
     assert capture.getvalue() == open(abs_file).read()
+
+
+def test_print_unknown_page_after_battery_system():
+    capture = io.StringIO()
+    descriptor = hid_parser.ReportDescriptor([0x05, 0x85, 0x09, 0x66, 0x05, 0x86, 0x09, 0x66])
+    descriptor.print(file=capture)
+
+    assert capture.getvalue().splitlines() == [
+        'Usage Page (Battery System)',
+        'Usage (Remaining Capacity)',
+        'Usage Page (Unknown 0x0086)',
+        'Usage (0x0066)',
+    ]

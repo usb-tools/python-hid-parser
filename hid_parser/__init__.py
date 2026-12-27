@@ -1023,6 +1023,7 @@ class ReportDescriptor:
                         except ValueError:
                             usage_page = None
                     except KeyError:
+                        usage_page = None
                         printl(f'Usage Page (Unknown 0x{data:04x})')
 
                 elif tag == TagGlobal.LOGICAL_MINIMUM:

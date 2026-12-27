@@ -240,6 +240,29 @@ def test_simple_mouse_items():
     assert items[5].logical_max == 127
 
 
+def test_battery_system_input_report():
+    # fmt: off
+    rdesc = hid_parser.ReportDescriptor([
+        0x05, 0x85,                    # Usage Page (Battery System)
+        0x85, 0x0b,                    # Report ID (11)
+        0x15, 0x00,                    # Logical Minimum (0)
+        0x27, 0xfe, 0xff, 0xff, 0x00,  # Logical Maximum (16777214)
+        0x95, 0x01,                    # Report Count (1)
+        0x09, 0x66,                    # Usage (Remaining Capacity)
+        0x75, 0x18,                    # Report Size (24)
+        0x81, 0x02,                    # Input (Data, Variable, Absolute)
+        0x09, 0x68,                    # Usage (Run Time To Empty)
+        0x75, 0x10,                    # Report Size (16)
+        0x27, 0xfe, 0xff, 0x00, 0x00,  # Logical Maximum (65534)
+        0x81, 0x02,                    # Input (Data, Variable, Absolute)
+    ])
+    # fmt: on
+
+    report = rdesc.parse_input_report([0x0B, 0x56, 0x34, 0x12, 0x78, 0x09])
+    assert report[hid_parser.Usage(0x85, 0x66)].value == 0x123456
+    assert report[hid_parser.Usage(0x85, 0x68)].value == 0x0978
+
+
 def test_linux_hidpp_items():
     rdesc = hid_parser.ReportDescriptor(linux_hidpp_rdesc)
 
