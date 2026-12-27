@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
 
+import sys
+
 import hypothesis
 import hypothesis.strategies as st
 import pytest
@@ -171,6 +173,40 @@ linux_hidpp_rdesc = [
 )
 def test_parse(rdesc):
     hid_parser.ReportDescriptor(rdesc)
+
+
+@pytest.mark.parametrize('kind', ['input', 'output', 'feature'])
+def test_missing_report_id(kind):
+    # One byte of padding for each report type, all using report ID 11.
+    rdesc = hid_parser.ReportDescriptor([0x85, 11, 0x75, 8, 0x95, 1, 0x81, 3, 0x91, 3, 0xB1, 3])
+    get_size = getattr(rdesc, f'get_{kind}_report_size')
+    with pytest.raises(KeyError) as exc:
+        get_size()
+    assert exc.value.args == (None,)
+    if sys.version_info >= (3, 11):
+        assert f'{kind}_report_ids' in exc.value.__notes__[0]
+        assert '0x0b' in exc.value.__notes__[0]
+    assert get_size(11) == 8
+
+
+def test_missing_report_id_with_multiple_reports():
+    rdesc = hid_parser.ReportDescriptor(linux_hidpp_rdesc)
+    with pytest.raises(KeyError) as exc:
+        rdesc.get_input_items()
+    if sys.version_info >= (3, 11):
+        note = exc.value.__notes__[0]
+        assert all(f'{report_id:#04x}' in note for report_id in rdesc.input_report_ids)
+        assert '0x0e' not in note  # Output only.
+
+
+def test_no_report_id_hint_for_missing_type_or_unknown_id():
+    rdesc = hid_parser.ReportDescriptor(linux_hidpp_rdesc)
+    with pytest.raises(KeyError) as missing:
+        rdesc.get_feature_items()
+    with pytest.raises(KeyError) as unknown:
+        rdesc.get_input_items(0xFF)
+    assert not getattr(missing.value, '__notes__', [])
+    assert not getattr(unknown.value, '__notes__', [])
 
 
 @pytest.mark.parametrize(

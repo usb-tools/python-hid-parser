@@ -644,20 +644,30 @@ class ReportDescriptor:
                 size += item.size
         return BitNumber(size)
 
+    @staticmethod
+    def _get_items(pool: _ITEM_POOL, report_id: int | None, kind: str) -> list[BaseItem]:
+        try:
+            return pool[report_id]
+        except KeyError as exc:
+            if sys.version_info >= (3, 11) and report_id is None and pool:
+                ids = ', '.join(f'{key:#04x}' for key in pool if key is not None)
+                exc.add_note(f'Pass a report_id from {kind}_report_ids ({ids}).')
+            raise
+
     def get_input_items(self, report_id: int | None = None) -> list[BaseItem]:
-        return self._input[report_id]
+        return self._get_items(self._input, report_id, 'input')
 
     def get_input_report_size(self, report_id: int | None = None) -> BitNumber:
         return self._get_report_size(self.get_input_items(report_id))
 
     def get_output_items(self, report_id: int | None = None) -> list[BaseItem]:
-        return self._output[report_id]
+        return self._get_items(self._output, report_id, 'output')
 
     def get_output_report_size(self, report_id: int | None = None) -> BitNumber:
         return self._get_report_size(self.get_output_items(report_id))
 
     def get_feature_items(self, report_id: int | None = None) -> list[BaseItem]:
-        return self._feature[report_id]
+        return self._get_items(self._feature, report_id, 'feature')
 
     def get_feature_report_size(self, report_id: int | None = None) -> BitNumber:
         return self._get_report_size(self.get_feature_items(report_id))
