@@ -430,6 +430,9 @@ class VariableItem(MainItem):
     def parse(self, data: Sequence[int]) -> UsageValue:
         data = _data_bit_shift(data, self.offset, self.size)
 
+        if self.usage.page in hid_parser.data.UsagePages.VENDOR_PAGE:
+            return UsageValue(self, int.from_bytes(data, byteorder='little'))
+
         if hid_parser.data.UsageTypes.LINEAR_CONTROL in self.usage.usage_types or any(
             usage_type in hid_parser.data.UsageTypesData and usage_type != hid_parser.data.UsageTypes.SELECTOR
             for usage_type in self.usage.usage_types

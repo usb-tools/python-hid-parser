@@ -190,6 +190,23 @@ def test_size(rdesc, report_id, expected):
     assert int(rdesc.get_input_report_size(report_id)) == expected
 
 
+def test_parse_vendor_variable():
+    # fmt: off
+    rdesc = hid_parser.ReportDescriptor([
+        0x06, 0x01, 0xff,  # Usage Page (Vendor 0xff01)
+        0x09, 0x01,        # Usage (1)
+        0x15, 0x00,        # Logical Minimum (0)
+        0x26, 0xff, 0x7f,  # Logical Maximum (32767)
+        0x75, 0x10,        # Report Size (16)
+        0x95, 0x01,        # Report Count (1)
+        0x81, 0x02,        # Input (Data, Variable, Absolute)
+    ])
+    # fmt: on
+
+    report = rdesc.parse_input_report([0x34, 0x12])
+    assert report[hid_parser.Usage(0xFF01, 0x01)].value == 0x1234
+
+
 def test_simple_mouse_items():
     rdesc = hid_parser.ReportDescriptor(simple_mouse_rdesc)
 
