@@ -204,7 +204,7 @@ def test_parse_vendor_variable():
     # fmt: on
 
     report = rdesc.parse_input_report([0x34, 0x12])
-    assert report[hid_parser.Usage(0xff01, 0x01)].value == 0x1234
+    assert report[hid_parser.Usage(0xFF01, 0x01)].value == 0x1234
 
 
 def test_simple_mouse_items():
